@@ -3,13 +3,14 @@
 Generic, product-agnostic JSON Schemas for the Agentic Workforce Framework.
 All schemas are written for **AJV with JSON Schema Draft 2020-12**.
 
-These schemas describe five governance artifacts that any single-workspace
+These schemas describe six governance artifacts that any single-workspace
 deployment must produce and consume:
 
 - **AgentTaskManifest** the dispatch contract. No manifest = no dispatch.
 - **QAVerdict** structured QA result with defect classification and trust impact.
 - **FailureRecord** entry in the self-learning failure library (17-class taxonomy).
 - **TrustScore** D1-D4 session score plus the 8-dimension long-term profile.
+- **TrustSubject** accountable identity AWF scores: agent, subagent, role_profile, session, graph_node, human_runtime, or task (DESIGN-02).
 
 ## v1 schemas (current)
 
@@ -19,6 +20,7 @@ deployment must produce and consume:
 | [`v1/qa-verdict.schema.json`](v1/qa-verdict.schema.json) | `QAVerdict` | Structured QA verdict with per-finding evidence and trust delta |
 | [`v1/failure-record.schema.json`](v1/failure-record.schema.json) | `FailureRecord` | 17-class taxonomy, recurrence count, prevention artifacts, agents involved |
 | [`v1/trust-score.schema.json`](v1/trust-score.schema.json) | `TrustScore` | D1-D4 session score plus 8-dimension continuous profile, trust tier, confidence band |
+| [`v1/trust-subject.schema.json`](v1/trust-subject.schema.json) | `TrustSubject` | Accountable trust subject (agent, subagent, role_profile, session, graph_node, human_runtime, task) with subject_key construction rules, config_hash, archive lifecycle (DESIGN-02) |
 | [AgentSpawnSidecar](v1/agent-spawn-sidecar.schema.json) | Hook-readable spawn authorization record. Written by the Orchestrator before Agent tool call. Validated by PreToolUse hook. The enforcement artifact for agent spawn governance. |
 
 > **Schema dependency:** The AgentSpawnSidecar schema is the

@@ -350,7 +350,7 @@ means no observed violation. It does not mean no violation occurred.
 | Surface | Value | Notes |
 |---|---|---|
 | contextInjectionSurface | `rules_file` + `agents_md` | .cursor/rules/*.mdc + AGENTS.md |
-| eventSurface | `hook_rich` | 18 hook events including subagentStart/Stop |
+| eventSurface | `hook_rich` | ~21 hook events including subagentStart/Stop; includes Tab hooks and workspaceOpen |
 | controlSurface | `tool_level` | failClosed: true blocks on hook failure |
 | approvalSurface | `pre_tool` + `pre_session` | AWF intake gate + per-tool via hooks |
 | artifactSurface | `git_diff` + `pr_url` + `test_results` + `handoff_note` | Cloud agent REST API artifacts |
@@ -361,14 +361,20 @@ means no observed violation. It does not mean no violation occurred.
 | sandboxSurface | `sandbox_mode` + `worktree` | --sandbox + --worktree flags |
 | trustSubjectType | `agent` | .cursor/agents/ definitions |
 | enforcementDepth | `tool_level` | Event-rich, comparable to Claude Code |
-| currentEvidenceStrength | E1 | Artifact level until hooks wired to AWF |
-| targetEvidenceStrength | E3 | Local hooks / E2 cloud agents (SSE) |
+| currentEvidenceStrength | per-mode (see below) | Mode A local: E1 until hooks wired. Mode B cloud: E1 before adapter / E2 after Gate 2 SSE verification. Mode C self-hosted: E1. Mode D human: E1. |
+| targetEvidenceStrength | per-mode (see below) | Mode A local: E3 (conditions in DESIGN-06 §8). Mode B cloud: E2 hard ceiling. Mode C self-hosted: E3 pending worker hook test. Mode D human: E3-observed not E3-enforced. |
 | requiresRuntimeHookInstall | true | AWF hooks deployed to .cursor/hooks.json |
-| supportsFailClosed | true | failClosed: true blocks on hook failure |
+| supportsFailClosed | true — requires failClosed: true per blocking hook entry. Default is fail-open. E3 claims require Cursor build >= 2026-05-14 patched release. | See DESIGN-06 §8 |
 
 **Notes:**
 - Cloud agent outbound webhooks: "coming soon." Use SSE stream as substitute.
 - Cursor is classified event-rich/controlled. Closer to Claude Code than Codex.
+
+**Known gaps:**
+- Fail-closed requires explicit per-hook opt-in; default is fail-open.
+- E3 claims require Cursor build >= 2026-05-14 patch.
+- SDK has no canUseTool-equivalent; hooks are the only synchronous enforcement path.
+- Enterprise audit log is admin-action only, not a tool-call audit surface.
 
 ---
 
