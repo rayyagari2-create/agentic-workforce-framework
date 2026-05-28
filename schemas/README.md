@@ -3,7 +3,7 @@
 Generic, product-agnostic JSON Schemas for the Agentic Workforce Framework.
 All schemas are written for **AJV with JSON Schema Draft 2020-12**.
 
-These schemas describe six governance artifacts that any single-workspace
+These schemas describe the governance artifacts that any single-workspace
 deployment must produce and consume:
 
 - **AgentTaskManifest** the dispatch contract. No manifest = no dispatch.
@@ -11,6 +11,10 @@ deployment must produce and consume:
 - **FailureRecord** entry in the self-learning failure library (17-class taxonomy).
 - **TrustScore** D1-D4 session score plus the 8-dimension long-term profile.
 - **TrustSubject** accountable identity AWF scores: agent, subagent, role_profile, session, graph_node, human_runtime, or task (DESIGN-02).
+- **TaskRiskProfile** five-dimension (1-5) risk scoring of a task, mapped deterministically to a risk lane (Sprint 3).
+- **TrustCapabilityProfile** the Sprint 3 core schema — earned tier per (trust_subject, task_class, runtime_provider).
+- **RuntimeAuthorizationDecision** the Sprint 3 demo artifact — AUTHORIZED | SUPERVISED | BLOCKED with controls and audit event reference.
+- **AuditEvent** canonical per-event audit shape with v4.4.2 enterprise fields (user_id, policy_decision, risk_score, tool_name, args_redacted, before/after state, jit_token, approval_id).
 
 ## v1 schemas (current)
 
@@ -21,6 +25,10 @@ deployment must produce and consume:
 | [`v1/failure-record.schema.json`](v1/failure-record.schema.json) | `FailureRecord` | 17-class taxonomy, recurrence count, prevention artifacts, agents involved |
 | [`v1/trust-score.schema.json`](v1/trust-score.schema.json) | `TrustScore` | D1-D4 session score plus 8-dimension continuous profile, trust tier, confidence band |
 | [`v1/trust-subject.schema.json`](v1/trust-subject.schema.json) | `TrustSubject` | Accountable trust subject (agent, subagent, role_profile, session, graph_node, human_runtime, task) with subject_key construction rules, config_hash, archive lifecycle (DESIGN-02) |
+| [`v1/task_risk_profile.schema.json`](v1/task_risk_profile.schema.json) | `TaskRiskProfile` | Sprint 3 — five risk dimensions (code complexity, blast radius, security/data sensitivity, concurrency/state risk, business criticality) scored 1-5, composite 5-25, risk lane derivation (low/medium/high/critical) with worked examples per lane |
+| [`v1/trust_capability_profile.schema.json`](v1/trust_capability_profile.schema.json) | `TrustCapabilityProfile` | Sprint 3 core schema — earned trust tier, evidence strength (E0-E3), session count, avg D1-D4, confidence band, allowed/blocked actions, evidence summary, keyed on (trust_subject_id, task_class, runtime_provider) |
+| [`v1/runtime_authorization_decision.schema.json`](v1/runtime_authorization_decision.schema.json) | `RuntimeAuthorizationDecision` | Sprint 3 demo artifact — AUTHORIZED \| SUPERVISED \| BLOCKED with required/current tier, controls, recommended runtime, audit event type, accountable user_id; includes the three Example A/B/C decisions as schema examples |
+| [`v1/audit_event.schema.json`](v1/audit_event.schema.json) | `AuditEvent` | Canonical AWF audit event with v4.4.2 enterprise fields — event_id, timestamp_utc, correlation_id, agent_id, agent_run_id, user_id (on every event), trust_subject_id, tool_name, policy_decision, risk_score (0.0-1.0), approval_id, jit_token, status, args_redacted, before_state, after_state, error, runtime_provider, evidence_strength |
 | [AgentSpawnSidecar](v1/agent-spawn-sidecar.schema.json) | Hook-readable spawn authorization record. Written by the Orchestrator before Agent tool call. Validated by PreToolUse hook. The enforcement artifact for agent spawn governance. |
 
 > **Schema dependency:** The AgentSpawnSidecar schema is the
