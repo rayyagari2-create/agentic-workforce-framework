@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/agentic-workforce-framework/schemas/v1/audit_event.schema.json",
+  "title": "AuditEvent",
+  "description": "Canonical per-event AWF audit shape. Every tool call, authorization decision, and approval the framework observes produces exactly one audit event in this shape. The v4.4.2 enhancement carries the per-event enterprise fields (user_id on every event, per-tool-call policy_decision, numeric risk_score, tool_name, args_redacted, before_state / after_state, jit_token, approval_id) that regulators require to answer who authorized which agent to take which action. The hash chain that makes events tamper-evident is enforced at the audit service layer (not in this schema) — this schema describes the event payload that gets hashed. See AWF Sprint Plan v4.4.2 §Audit Event Schema Enhancement.",
+  "version": "1.0",
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp_utc",
+    "correlation_id",
+    "agent_id",
+    "agent_run_id",
+    "user_id",
+    "tool_name",
+    "policy_decision",
+    "risk_score",
+    "status",
+    "runtime_provider",
+    "evidence_strength"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique identifier for this audit event. Free-form string (e.g. 'evt_01HW2YA6NXBZ4S0K3K9C5R8RQ7') so adopters can use ULID, UUID, or a prefixed scheme. The audit service guarantees uniqueness and links event_id into the hash chain."
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp in UTC when the event was recorded. The audit chain orders events by this timestamp; clock skew across producers MUST be resolved before write."
+    },
+    "correlation_id": {
+      "type": "string",
+      "description": "Correlation ID linking this event to the session, the Runtime Authorization Decision, the Task Risk Profile, and any sibling tool-call events in the same agent run."
+    },
+    "agent_id": {
+      "type": "string",
+      "description": "Identifier of the agent that produced or attempted the action. The framework role / agent name (e.g. 'fix-agent', 'orchestrator', 'qa-agent'), not the runtime substrate."
+    },
+    "agent_run_id": {
+      "type": "string",
+      "description": "Identifier of the specific agent run / session this event belongs to. Multiple events share an agent_run_id when they come from the same session; agent_id may repeat across runs."
+    },
+    "user_id": {
+      "type": "string",
+      "description": "The human who invoked the agent session. Present on EVERY audit event in the chain, not only on HUMAN_APPROVAL_RECORDED. This is the accountable human, not the agent. Regulators do not ask what the agent did — they ask which human authorized the agent to do it; user_id on every event is the answer."
+    },
+    "trust_subject_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Foreign key to trust_subjects.id for the subject that produced this event. Nullable during the Sprint 3 rollout (some adapters populate trust_subject_id only after the trust_subjects table is live), but SHOULD be non-null once Sprint 3 migrations 011 and 012 are in effect."
+    },
+    "tool_name": {
+      "type": "string",
+      "description": "Explicit name of the tool the agent invoked (e.g. 'Bash', 'Edit', 'Agent', 'Read'). Top-level and indexed — the audit service treats this as a primary query axis. Previously buried inside the event payload; v4.4.2 lifts it for retrieval performance."
+    },
+    "policy_decision": {
+      "type": "string",
+      "enum": ["allowed", "denied", "pending_approval"],
+      "description": "Per-tool-call policy outcome. allowed = the tool call ran. denied = the tool call was rejected by policy and did not run. pending_approval = the tool call is paused waiting on a human approval (jit_token / approval_id refer to that pending approval). Distinct from session-level approval state."
+    },
+    "risk_score": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Per-tool-call risk score, normalized 0.0 - 1.0. Additive to the session-level D1-D4 scoring; this is the granular per-action risk that drove the policy_decision."
+    },
+    "approval_id": {
+      "type": ["string", "null"],
+      "description": "Identifier of the specific approval record that authorizes this tool call. Null when no approval was required. Links a particular human-approval record to a particular tool call — currently session-scoped in AWF; v4.4.2 makes it per tool call."
+    },
+    "jit_token": {
+      "type": ["string", "null"],
+      "description": "Just-in-time approval token issued for this specific tool call. Null when policy_decision is allowed without approval. Pairs with approval_id; the token expires after the tool call completes so the same approval cannot be replayed against a different call."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["executed", "blocked", "pending"],
+      "description": "Execution status of the tool call AFTER policy was applied. executed = tool call ran to completion. blocked = tool call was prevented (typically when policy_decision is denied). pending = tool call is waiting on a jit_token / approval_id resolution and may yet execute or be blocked."
+    },
+    "args_redacted": {
+      "type": ["object", "null"],
+      "description": "Tool call arguments with sensitive fields replaced by '***'. Identifiers are preserved so events still join across the chain (e.g. user_id, file paths, table names remain readable). Null when the tool takes no arguments. Inner shape is tool-specific and not constrained by this schema."
+    },
+    "before_state": {
+      "type": ["object", "string", "null"],
+      "description": "State snapshot taken immediately before the tool executed. Granularity is per tool call (more granular than the session-level files_changed AWF already captures). String permitted for tools whose state is naturally a scalar (e.g. a file's content hash); object permitted for structured snapshots. Null when before-state is not meaningful for the tool (e.g. a read-only operation)."
+    },
+    "after_state": {
+      "type": ["object", "string", "null"],
+      "description": "State snapshot taken immediately after the tool executed. Symmetric with before_state. Diffing before_state and after_state yields the per-tool-call change set the audit service exposes to reviewers."
+    },
+    "error": {
+      "type": ["object", "string", "null"],
+      "description": "Error payload when the tool call raised. Null on success. String for short error messages; object for structured errors (e.g. {code, message, stack_hash}). The hash chain hashes the error payload alongside the rest of the event so post-hoc redaction is detectable."
+    },
+    "runtime_provider": {
+      "type": "string",
+      "description": "Execution substrate that produced this event (e.g. claude_code, codex, cursor, devin, langgraph, multica, openclaw, maggy). Mirrors the runtime_provider on the Trust Capability Profile."
+    },
+    "evidence_strength": {
+      "type": "string",
+      "enum": ["E0", "E1", "E2", "E3"],
+      "description": "Evidence strength of this specific event. E0 = post-hoc / session-outcome only. E1 = session-outcome plus surfaced telemetry. E2 = per-decision evidence from runtime hooks. E3 = full per-action evidence including pre-tool and post-tool hook coverage. An event sourced from a PreToolUse/PostToolUse hook is E3; an event reconstructed from a session transcript alone is E0."
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "event_id": "evt_01HW2YA6NXBZ4S0K3K9C5R8RQ7",
+      "timestamp_utc": "2026-05-22T10:14:31Z",
+      "correlation_id": "corr_ex_b_cursor_ui_refactor",
+      "agent_id": "fix-agent",
+      "agent_run_id": "run_2026_05_22_001",
+      "user_id": "user_alice@example.com",
+      "trust_subject_id": "33333333-3333-4333-a333-333333333333",
+      "tool_name": "Edit",
+      "policy_decision": "allowed",
+      "risk_score": 0.12,
+      "approval_id": null,
+      "jit_token": null,
+      "status": "executed",
+      "args_redacted": {
+        "file_path": "src/components/HeaderButton.tsx",
+        "old_string": "***",
+        "new_string": "***"
+      },
+      "before_state": { "content_hash": "sha256:aaaa1111..." },
+      "after_state":  { "content_hash": "sha256:bbbb2222..." },
+      "error": null,
+      "runtime_provider": "cursor",
+      "evidence_strength": "E3"
+    },
+    {
+      "event_id": "evt_01HW2YB7PZD2T6Q4M5L7B6S3X9",
+      "timestamp_utc": "2026-05-22T13:46:00Z",
+      "correlation_id": "corr_ex_a_codex_db_migration",
+      "agent_id": "executor",
+      "agent_run_id": "run_2026_05_22_002",
+      "user_id": "user_alice@example.com",
+      "trust_subject_id": "11111111-1111-4111-a111-111111111111",
+      "tool_name": "Bash",
+      "policy_decision": "denied",
+      "risk_score": 0.93,
+      "approval_id": null,
+      "jit_token": null,
+      "status": "blocked",
+      "args_redacted": { "command": "psql -f migrations/2026_05_22_add_index.sql" },
+      "before_state": null,
+      "after_state": null,
+      "error": {
+        "code": "RUNTIME_AUTHORIZATION_BLOCKED",
+        "message": "Required trust tier HIGH not met; current tier PROVISIONAL on (codex, db_migration)."
+      },
+      "runtime_provider": "codex",
+      "evidence_strength": "E2"
+    }
+  ]
+}

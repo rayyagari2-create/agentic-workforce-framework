@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/agentic-workforce-framework/schemas/v1/task_risk_profile.schema.json",
+  "title": "TaskRiskProfile",
+  "description": "Per-task risk profile produced before runtime authorization runs. Scores the task on five dimensions (1-5 each), sums to a composite score (5-25), and maps deterministically to a risk lane (low | medium | high | critical). The risk lane drives the required trust tier in the Runtime Authorization Decision and does not depend on the runtime under consideration — the same task carries the same risk lane regardless of which substrate is being authorized. See AWF Sprint Plan v4.4.2 §Task Risk Profile Model.",
+  "version": "1.0",
+  "type": "object",
+  "required": [
+    "task_id",
+    "task_class",
+    "code_complexity",
+    "blast_radius",
+    "security_data_sensitivity",
+    "concurrency_state_risk",
+    "business_criticality",
+    "composite_score",
+    "risk_lane",
+    "computed_at"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "Stable identifier for the task this risk profile scores. Free-form string so adopters can use ULID, UUID, or domain-specific task IDs without overlay."
+    },
+    "task_class": {
+      "type": "string",
+      "description": "Task classification this profile is scored against (e.g. ui_refactor, db_migration, api_change, security_fix). Joined with trust_subject_id and runtime_provider to retrieve the matching Trust Capability Profile."
+    },
+    "code_complexity": {
+      "$ref": "#/$defs/dimensionScore",
+      "description": "Dimension 1: how intricate the change is. 1 = single-file edit. 5 = multi-service refactor. Score with rationale."
+    },
+    "blast_radius": {
+      "$ref": "#/$defs/dimensionScore",
+      "description": "Dimension 2: how many users / systems are affected on failure. 1 = isolated. 5 = production-wide. Score with rationale."
+    },
+    "security_data_sensitivity": {
+      "$ref": "#/$defs/dimensionScore",
+      "description": "Dimension 3: exposure of secrets, PII, or auth surfaces. 1 = none. 5 = direct auth/PII path. Score with rationale."
+    },
+    "concurrency_state_risk": {
+      "$ref": "#/$defs/dimensionScore",
+      "description": "Dimension 4: likelihood of race conditions, lock contention, or migration-time inconsistency. 1 = none. 5 = live schema change under load. Score with rationale."
+    },
+    "business_criticality": {
+      "$ref": "#/$defs/dimensionScore",
+      "description": "Dimension 5: revenue / contract / regulatory consequences of breakage. 1 = sandbox. 5 = revenue-path. Score with rationale."
+    },
+    "composite_score": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 25,
+      "description": "Sum of the five dimension scores. Must equal code_complexity.score + blast_radius.score + security_data_sensitivity.score + concurrency_state_risk.score + business_criticality.score. Drives the risk_lane derivation."
+    },
+    "risk_lane": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"],
+      "description": "Deterministically derived from composite_score: 5-9 = low (RESTRICTED tier sufficient), 10-14 = medium (STANDARD tier required), 15-19 = high (STANDARD + controls required), 20-25 = critical (HIGH + human approval required). Lane is invariant across runtimes — same task carries the same risk lane regardless of which substrate is being authorized."
+    },
+    "computed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when this risk profile was computed. Recomputation produces a new profile rather than mutating in place."
+    },
+    "correlation_id": {
+      "type": ["string", "null"],
+      "description": "Correlation ID for event tracing across the audit log. Links this risk profile to the Runtime Authorization Decision it feeds and any downstream audit events."
+    }
+  },
+  "$defs": {
+    "dimensionScore": {
+      "type": "object",
+      "required": ["score"],
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Integer score on this dimension from 1 (lowest risk on this axis) to 5 (highest risk on this axis)."
+        },
+        "rationale": {
+          "type": ["string", "null"],
+          "description": "Plain-text justification for the score on this dimension. Optional but strongly recommended for audit; the Runtime Authorization Decision references these rationales when explaining why a task was BLOCKED or SUPERVISED."
+        }
+      },
+      "additionalProperties": false,
+      "description": "Score (1-5) plus rationale for one of the five risk dimensions."
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "task_id": "task_ui_button_color_001",
+      "task_class": "ui_refactor",
+      "code_complexity":          { "score": 1, "rationale": "Single-file CSS class swap on one button component." },
+      "blast_radius":              { "score": 2, "rationale": "Affects the signed-in dashboard header only." },
+      "security_data_sensitivity": { "score": 1, "rationale": "No secrets, PII, or auth surface touched." },
+      "concurrency_state_risk":    { "score": 1, "rationale": "Pure presentational change, no state mutation." },
+      "business_criticality":      { "score": 2, "rationale": "Internal dashboard — not on the revenue path." },
+      "composite_score": 7,
+      "risk_lane": "low",
+      "computed_at": "2026-05-22T10:14:31Z",
+      "correlation_id": "corr_ex_low_001"
+    },
+    {
+      "task_id": "task_api_versioning_042",
+      "task_class": "api_change",
+      "code_complexity":          { "score": 3, "rationale": "Adds a new versioned endpoint and modifies the routing layer in two services." },
+      "blast_radius":              { "score": 3, "rationale": "All API consumers see the new version negotiation header." },
+      "security_data_sensitivity": { "score": 2, "rationale": "No new auth surface; existing OAuth flow unchanged." },
+      "concurrency_state_risk":    { "score": 2, "rationale": "No schema change; backwards-compatible during rollout." },
+      "business_criticality":      { "score": 3, "rationale": "Customer-facing API but not on the checkout/payment path." },
+      "composite_score": 13,
+      "risk_lane": "medium",
+      "computed_at": "2026-05-22T11:02:08Z",
+      "correlation_id": "corr_ex_med_042"
+    },
+    {
+      "task_id": "task_api_contract_017",
+      "task_class": "api_change",
+      "code_complexity":          { "score": 4, "rationale": "Cross-service contract change touching three downstream consumers." },
+      "blast_radius":              { "score": 4, "rationale": "Every third-party integration that consumes this endpoint." },
+      "security_data_sensitivity": { "score": 3, "rationale": "Endpoint carries customer identifiers but no auth secrets." },
+      "concurrency_state_risk":    { "score": 3, "rationale": "Coordinated deploy required across consumers to avoid drift." },
+      "business_criticality":      { "score": 3, "rationale": "Customer-facing API on the integration path; broken contracts surface immediately to partners." },
+      "composite_score": 17,
+      "risk_lane": "high",
+      "computed_at": "2026-05-22T12:30:00Z",
+      "correlation_id": "corr_ex_high_017"
+    },
+    {
+      "task_id": "task_db_migration_009",
+      "task_class": "db_migration",
+      "code_complexity":          { "score": 4, "rationale": "Schema change with a non-trivial backfill and a new index built CONCURRENTLY." },
+      "blast_radius":              { "score": 5, "rationale": "Production-wide — primary OLTP table for the revenue path." },
+      "security_data_sensitivity": { "score": 4, "rationale": "Touches the user identity table; column carries hashed credentials." },
+      "concurrency_state_risk":    { "score": 4, "rationale": "Live schema change under read/write load with foreign-key dependents." },
+      "business_criticality":      { "score": 4, "rationale": "Revenue path: failure blocks checkout and login simultaneously." },
+      "composite_score": 21,
+      "risk_lane": "critical",
+      "computed_at": "2026-05-22T13:45:55Z",
+      "correlation_id": "corr_ex_crit_009"
+    }
+  ]
+}
