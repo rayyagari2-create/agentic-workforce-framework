@@ -1,0 +1,18 @@
+{
+  "trust_subject_id": "44444444-4444-4444-a444-444444444444",
+  "task_class": "security_fix",
+  "runtime_provider": "claude_code",
+  "trust_level": "HIGH",
+  "evidence_strength": "E3",
+  "session_count": 12,
+  "avg_d1": 91,
+  "avg_d2": 87,
+  "avg_d3": 100,
+  "avg_d4": 98,
+  "confidence_band": "MEDIUM",
+  "last_score_at": "2026-05-22T09:15:00Z",
+  "allowed_actions": ["analyze", "plan", "modify_code", "run_tests", "open_pr"],
+  "blocked_actions": ["merge_without_human_approval", "disable_security_controls"],
+  "evidence_summary": "n=12 prior sessions; D1 avg 91, D2 avg 87, D3 100 (zero violations), D4 98 (no recurrence in the last 5 sessions). Evidence strength E3.",
+  "correlation_id": "corr_tcp_claude_code_security_fix_012"
+}

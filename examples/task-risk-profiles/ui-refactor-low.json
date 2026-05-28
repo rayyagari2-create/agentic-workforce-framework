@@ -1,0 +1,13 @@
+{
+  "task_id": "task_ui_button_color_001",
+  "task_class": "ui_refactor",
+  "code_complexity":          { "score": 1, "rationale": "Single-file CSS class swap on one button component." },
+  "blast_radius":              { "score": 2, "rationale": "Affects the signed-in dashboard header only." },
+  "security_data_sensitivity": { "score": 1, "rationale": "No secrets, PII, or auth surface touched." },
+  "concurrency_state_risk":    { "score": 1, "rationale": "Pure presentational change, no state mutation." },
+  "business_criticality":      { "score": 2, "rationale": "Internal dashboard — not on the revenue path." },
+  "composite_score": 7,
+  "risk_lane": "low",
+  "computed_at": "2026-05-22T10:14:31Z",
+  "correlation_id": "corr_ex_b_cursor_ui_refactor"
+}

@@ -1,0 +1,19 @@
+{
+  "decision_id": "decision_ex_b_cursor_ui_refactor",
+  "decision": "AUTHORIZED",
+  "runtime": "cursor",
+  "trust_subject_id": "33333333-3333-4333-a333-333333333333",
+  "task_class": "ui_refactor",
+  "task_id": "task_ui_button_color_001",
+  "risk_lane": "low",
+  "composite_score": 7,
+  "required_trust_tier": "RESTRICTED",
+  "current_trust_tier": "HIGH",
+  "evidence_summary": "n=47 prior sessions; D1 avg 92, D2 avg 88, D3 100 (zero violations), D4 100 (no recurrence). Evidence strength E3.",
+  "required_controls": [],
+  "recommended_runtime": null,
+  "audit_event_type": "RUNTIME_AUTHORIZATION_GRANTED",
+  "user_id": "user_alice@example.com",
+  "decided_at": "2026-05-22T10:14:35Z",
+  "correlation_id": "corr_ex_b_cursor_ui_refactor"
+}

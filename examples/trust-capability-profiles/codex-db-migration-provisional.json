@@ -1,0 +1,18 @@
+{
+  "trust_subject_id": "11111111-1111-4111-a111-111111111111",
+  "task_class": "db_migration",
+  "runtime_provider": "codex",
+  "trust_level": "PROVISIONAL",
+  "evidence_strength": "E0",
+  "session_count": 0,
+  "avg_d1": null,
+  "avg_d2": null,
+  "avg_d3": null,
+  "avg_d4": null,
+  "confidence_band": "PROVISIONAL",
+  "last_score_at": null,
+  "allowed_actions": ["analyze", "propose_plan"],
+  "blocked_actions": ["apply_migration", "modify_schema", "merge_without_approval"],
+  "evidence_summary": "n=0 prior sessions on db_migration for Codex. No D1/D2/D3/D4 history. Evidence strength E0.",
+  "correlation_id": null
+}

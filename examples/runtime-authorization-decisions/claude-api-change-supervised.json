@@ -1,0 +1,23 @@
+{
+  "decision_id": "decision_ex_c_claude_code_api_change",
+  "decision": "SUPERVISED",
+  "runtime": "claude_code",
+  "trust_subject_id": "22222222-2222-4222-a222-222222222222",
+  "task_class": "api_change",
+  "task_id": "task_api_contract_017",
+  "risk_lane": "high",
+  "composite_score": 17,
+  "required_trust_tier": "STANDARD",
+  "current_trust_tier": "STANDARD",
+  "evidence_summary": "n=22; D1 avg 86, D2 avg 81, D3 98, D4 95. Evidence strength E3. One D4 incident in the last 5 sessions (recurrence of breaking_change_without_version_bump).",
+  "required_controls": [
+    "pre_tool_call_hook_on_schema_touching_files",
+    "tech_lead_review_before_pr_open",
+    "contract_test_suite_must_pass"
+  ],
+  "recommended_runtime": null,
+  "audit_event_type": "RUNTIME_AUTHORIZATION_GRANTED_WITH_CONTROLS",
+  "user_id": "user_alice@example.com",
+  "decided_at": "2026-05-22T12:30:05Z",
+  "correlation_id": "corr_ex_c_claude_code_api_change"
+}
