@@ -1,0 +1,13 @@
+{
+  "task_id": "task_api_contract_017",
+  "task_class": "api_change",
+  "code_complexity":          { "score": 4, "rationale": "Cross-service contract change touching three downstream consumers." },
+  "blast_radius":              { "score": 4, "rationale": "Every third-party integration that consumes this endpoint." },
+  "security_data_sensitivity": { "score": 3, "rationale": "Endpoint carries customer identifiers but no auth secrets." },
+  "concurrency_state_risk":    { "score": 3, "rationale": "Coordinated deploy required across consumers to avoid drift." },
+  "business_criticality":      { "score": 3, "rationale": "Customer-facing API on the integration path; broken contracts surface immediately to partners." },
+  "composite_score": 17,
+  "risk_lane": "high",
+  "computed_at": "2026-05-22T12:30:00Z",
+  "correlation_id": "corr_ex_c_claude_code_api_change"
+}

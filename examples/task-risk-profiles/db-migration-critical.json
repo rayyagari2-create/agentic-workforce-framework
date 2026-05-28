@@ -1,0 +1,13 @@
+{
+  "task_id": "task_db_migration_009",
+  "task_class": "db_migration",
+  "code_complexity":          { "score": 4, "rationale": "Schema change with a non-trivial backfill and a new index built CONCURRENTLY." },
+  "blast_radius":              { "score": 5, "rationale": "Production-wide — primary OLTP table for the revenue path." },
+  "security_data_sensitivity": { "score": 3, "rationale": "Touches the user identity table; column carries customer identifiers but no auth secrets directly." },
+  "concurrency_state_risk":    { "score": 4, "rationale": "Live schema change under read/write load with foreign-key dependents." },
+  "business_criticality":      { "score": 5, "rationale": "Revenue path: failure blocks checkout and login simultaneously." },
+  "composite_score": 21,
+  "risk_lane": "critical",
+  "computed_at": "2026-05-22T13:45:55Z",
+  "correlation_id": "corr_ex_a_codex_db_migration"
+}
