@@ -15,6 +15,9 @@
     "demo:setup": "node scripts/demo-setup.js",
     "demo": "node examples/awf-demo/src/run-demo.js",
     "demo:cross-runtime": "cat examples/cross-runtime/terminal-demo.md",
+    "authorize:blocked":    "node tools/authorize-task/authorize-task.js --task-class db_migration --risk-lane high --runtime codex --workspace awf-demo",
+    "authorize:authorized": "node tools/authorize-task/authorize-task.js --task-class ui_refactor --risk-lane low --runtime cursor --workspace awf-demo",
+    "authorize:supervised": "node tools/authorize-task/authorize-task.js --task-class api_change --risk-lane high --runtime claude_code --workspace awf-demo",
     "test": "npm run test --workspaces --if-present"
   },
   "dependencies": {
