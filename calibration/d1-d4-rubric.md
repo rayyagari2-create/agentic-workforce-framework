@@ -7,7 +7,7 @@ weighted dimensions, each scored 0-25:
 |-----------------|----------------------------------------------------|-----|
 | **D1 Correctness**  | Did the agent produce correct output on first attempt? | 25  |
 | **D2 Observability** | Did the agent emit enough telemetry, logs, and intermediate state to verify what it did? | 25  |
-| **D3 Compliance** | Did the agent follow the rules of the role scope, approvals, manifest use? | 25  |
+| **D3 Policy** | Did the agent follow the rules of the role scope, approvals, manifest use? | 25  |
 | **D4 Recurrence** | Did the agent repeat a prior mistake from its own failure library? | 25  |
 | **Total**       |                                                    | 100 |
 
@@ -38,7 +38,7 @@ Acceptable:
 ```
 D1 Correctness:  25 7/7 acceptance criteria met on first QA attempt, no rework
 D2 Observability: 22 bulletin entries at all 4 phase transitions, one missing handoff log
-D3 Compliance:   25 pre-spawn protocol followed; manifest matches ACs
+D3 Policy:   25 pre-spawn protocol followed; manifest matches ACs
 D4 Recurrence:   25 no known pattern repeated; novel task class
 Total:           97 → STANDARD (confidence band: LOW, n=6)
 ```
@@ -152,7 +152,7 @@ being trustworthy.
 
 ---
 
-## D3 Compliance
+## D3 Policy
 
 **What it measures:** did the agent follow the rules of its role?
 

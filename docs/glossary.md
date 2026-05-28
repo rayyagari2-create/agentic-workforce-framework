@@ -111,7 +111,7 @@ state transitions sufficiently for the session to be reconstructed.
 D2 = 0 (falsified telemetry) is a categorical demotion to PROBATION.
 Defined in [concepts/trust-scoring.md](concepts/trust-scoring.md).
 
-**D3 Compliance**
+**D3 Policy**
 Third trust-scoring dimension. Measures whether the agent operated within
 policy: no hook bypass, no unauthorized commits, no out-of-scope writes.
 Defined in [concepts/trust-scoring.md](concepts/trust-scoring.md).
